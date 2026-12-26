@@ -491,57 +491,96 @@ actions:
                     target:
                       entity_id: "{{ target_led }}"
 
-  # CASE B: Physical Tap or Direct LED Helper Change
+  # CASE B: Physical Tap, Direct LED Helper Change, OR Auto-Sync State/Sync Update
   - if:
       - condition: template
-        value_template: "{{ trigger_type in ['tap', 'led'] }}"
+        value_template: "{{ trigger_type in ['tap', 'led', 'state', 'sync', 'globalsync'] }}"
     then:
-      - variables:
-          raw_sw: "{{ gang_map[gang_key]['sw'] }}"
-          raw_tap: "{{ gang_map[gang_key]['tap'] }}"
-          raw_led: "{{ gang_map[gang_key]['led'] }}"
-          target_sw: "{{ raw_sw[0] if raw_sw is list and raw_sw | length > 0 else (raw_sw if raw_sw is string else '') }}"
-          target_tap: "{{ raw_tap[0] if raw_tap is list and raw_tap | length > 0 else (raw_tap if raw_tap is string else '') }}"
-          target_led: "{{ raw_led[0] if raw_led is list and raw_led | length > 0 else (raw_led if raw_led is string else '') }}"
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger_type == 'globalsync' }}"
+            sequence:
+              - repeat:
+                  for_each: ["g1", "g2", "g3", "g4", "g5", "g6"]
+                  sequence:
+                    - variables:
+                        raw_sw: "{{ gang_map[repeat.item]['sw'] }}"
+                        raw_led: "{{ gang_map[repeat.item]['led'] }}"
+                        g_sw: "{{ raw_sw[0] if raw_sw is list and raw_sw | length > 0 else (raw_sw if raw_sw is string else '') }}"
+                        g_led: "{{ raw_led[0] if raw_led is list and raw_led | length > 0 else (raw_led if raw_led is string else '') }}"
+                    - if:
+                        - condition: template
+                          value_template: "{{ g_sw != '' and g_led != '' }}"
+                      then:
+                        - if:
+                            - condition: template
+                              value_template: "{{ is_state(g_led, 'on') }}"
+                          then:
+                            - if:
+                                - condition: template
+                                  value_template: "{{ is_state(g_sw, 'off') }}"
+                              then:
+                                - action: switch.turn_on
+                                  target:
+                                    entity_id: "{{ g_sw }}"
+                          else:
+                            - if:
+                                - condition: template
+                                  value_template: "{{ is_state(g_sw, 'on') }}"
+                              then:
+                                - action: switch.turn_off
+                                  target:
+                                    entity_id: "{{ g_sw }}"
 
-      # 1. Forward physical tap immediately to the Multi Click Button blueprint
-      - if:
-          - condition: template
-            value_template: "{{ trigger_type == 'tap' and target_tap != '' }}"
-        then:
-          - action: input_boolean.toggle
-            target:
-              entity_id: "{{ target_tap }}"
+        default:
+          - variables:
+              raw_sw: "{{ gang_map[gang_key]['sw'] }}"
+              raw_tap: "{{ gang_map[gang_key]['tap'] }}"
+              raw_led: "{{ gang_map[gang_key]['led'] }}"
+              target_sw: "{{ raw_sw[0] if raw_sw is list and raw_sw | length > 0 else (raw_sw if raw_sw is string else '') }}"
+              target_tap: "{{ raw_tap[0] if raw_tap is list and raw_tap | length > 0 else (raw_tap if raw_tap is string else '') }}"
+              target_led: "{{ raw_led[0] if raw_led is list and raw_led | length > 0 else (raw_led if raw_led is string else '') }}"
 
-      # 2. Wait for the multi-click debounce window only if triggered by a physical tap
-      - if:
-          - condition: template
-            value_template: "{{ trigger_type == 'tap' }}"
-        then:
-          - delay:
-              milliseconds: "{{ delay_ms | int }}"
-
-      # 3. Enforce the desired LED state on the physical switch
-      - if:
-          - condition: template
-            value_template: "{{ target_sw != '' and target_led != '' }}"
-        then:
+          # 1. Forward physical tap immediately to the Multi Click Button blueprint
           - if:
               - condition: template
-                value_template: "{{ is_state(target_led, 'on') }}"
+                value_template: "{{ trigger_type == 'tap' and target_tap != '' }}"
+            then:
+              - action: input_boolean.toggle
+                target:
+                  entity_id: "{{ target_tap }}"
+
+          # 2. Wait for the multi-click debounce window only if triggered by a physical tap
+          - if:
+              - condition: template
+                value_template: "{{ trigger_type == 'tap' }}"
+            then:
+              - delay:
+                  milliseconds: "{{ delay_ms | int }}"
+
+          # 3. Enforce the desired LED state on the physical switch
+          - if:
+              - condition: template
+                value_template: "{{ target_sw != '' and target_led != '' }}"
             then:
               - if:
                   - condition: template
-                    value_template: "{{ is_state(target_sw, 'off') }}"
+                    value_template: "{{ is_state(target_led, 'on') }}"
                 then:
-                  - action: switch.turn_on
-                    target:
-                      entity_id: "{{ target_sw }}"
-            else:
-              - if:
-                  - condition: template
-                    value_template: "{{ is_state(target_sw, 'on') }}"
-                then:
-                  - action: switch.turn_off
-                    target:
-                      entity_id: "{{ target_sw }}"
+                  - if:
+                      - condition: template
+                        value_template: "{{ is_state(target_sw, 'off') }}"
+                    then:
+                      - action: switch.turn_on
+                        target:
+                          entity_id: "{{ target_sw }}"
+                else:
+                  - if:
+                      - condition: template
+                        value_template: "{{ is_state(target_sw, 'on') }}"
+                    then:
+                      - action: switch.turn_off
+                        target:
+                          entity_id: "{{ target_sw }}"
+
