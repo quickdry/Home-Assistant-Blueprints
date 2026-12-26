@@ -1,0 +1,552 @@
+blueprint:
+  name: SmartSetup MS0Q (1–6 Gang) - Independent LED & Tap Relay
+  description: >
+    Forwards physical taps from a 1–6 gang smart switch to virtual tap helpers
+    (for use with the Multi Click Button blueprint) and manages each gang's
+    physical LED state—either independently or synced dynamically via a runtime
+    Auto-Sync input_boolean helper.
+  domain: automation
+  input:
+    debounce_delay:
+      name: LED Restore Delay (ms)
+      description: >
+        Wait time before restoring the LED state after a tap. Set this 100–150 ms
+        higher than your Multi Click Button blueprint's "Time between clicks".
+      default: 650
+      selector:
+        number:
+          min: 100
+          max: 3000
+          unit_of_measurement: ms
+          mode: box
+
+    global_sync_helper:
+      name: Global Auto-Sync Helper (Optional)
+      description: >
+        Optional runtime input_boolean to enable/disable LED auto-sync across all gangs
+        at once (e.g., for Night Mode). If set, both this helper and any per-gang
+        Auto-Sync helper must be ON for auto-sync to run.
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+
+    # --- GANG 1 ---
+    gang_1_switch:
+      name: Gang 1 - Physical Switch
+      selector:
+        entity:
+          filter:
+            - domain: switch
+    gang_1_tap:
+      name: Gang 1 - Tap Relay Helper (Multi Click Input)
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+    gang_1_led:
+      name: Gang 1 - Desired LED Helper
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+    gang_1_state:
+      name: Gang 1 - Desired Switch State Helper (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+    gang_1_sync_helper:
+      name: Gang 1 - Auto-Sync Runtime Helper (Optional)
+      description: >
+        Runtime input_boolean controlling whether this gang's LED auto-syncs to its
+        Desired Switch State helper. Leave empty to keep this gang independent.
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+
+    # --- GANG 2 ---
+    gang_2_switch:
+      name: Gang 2 - Physical Switch (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: switch
+    gang_2_tap:
+      name: Gang 2 - Tap Relay Helper (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+    gang_2_led:
+      name: Gang 2 - Desired LED Helper (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+    gang_2_state:
+      name: Gang 2 - Desired Switch State Helper (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+    gang_2_sync_helper:
+      name: Gang 2 - Auto-Sync Runtime Helper (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+
+    # --- GANG 3 ---
+    gang_3_switch:
+      name: Gang 3 - Physical Switch (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: switch
+    gang_3_tap:
+      name: Gang 3 - Tap Relay Helper (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+    gang_3_led:
+      name: Gang 3 - Desired LED Helper (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+    gang_3_state:
+      name: Gang 3 - Desired Switch State Helper (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+    gang_3_sync_helper:
+      name: Gang 3 - Auto-Sync Runtime Helper (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+
+    # --- GANG 4 ---
+    gang_4_switch:
+      name: Gang 4 - Physical Switch (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: switch
+    gang_4_tap:
+      name: Gang 4 - Tap Relay Helper (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+    gang_4_led:
+      name: Gang 4 - Desired LED Helper (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+    gang_4_state:
+      name: Gang 4 - Desired Switch State Helper (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+    gang_4_sync_helper:
+      name: Gang 4 - Auto-Sync Runtime Helper (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+
+    # --- GANG 5 ---
+    gang_5_switch:
+      name: Gang 5 - Physical Switch (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: switch
+    gang_5_tap:
+      name: Gang 5 - Tap Relay Helper (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+    gang_5_led:
+      name: Gang 5 - Desired LED Helper (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+    gang_5_state:
+      name: Gang 5 - Desired Switch State Helper (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+    gang_5_sync_helper:
+      name: Gang 5 - Auto-Sync Runtime Helper (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+
+    # --- GANG 6 ---
+    gang_6_switch:
+      name: Gang 6 - Physical Switch (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: switch
+    gang_6_tap:
+      name: Gang 6 - Tap Relay Helper (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+    gang_6_led:
+      name: Gang 6 - Desired LED Helper (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+    gang_6_state:
+      name: Gang 6 - Desired Switch State Helper (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+    gang_6_sync_helper:
+      name: Gang 6 - Auto-Sync Runtime Helper (Optional)
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+
+mode: parallel
+max: 25
+
+variables:
+  delay_ms: !input debounce_delay
+  global_sync: !input global_sync_helper
+  gang_map:
+    "1":
+      sw: !input gang_1_switch
+      tap: !input gang_1_tap
+      led: !input gang_1_led
+      state: !input gang_1_state
+      sync: !input gang_1_sync_helper
+    "2":
+      sw: !input gang_2_switch
+      tap: !input gang_2_tap
+      led: !input gang_2_led
+      state: !input gang_2_state
+      sync: !input gang_2_sync_helper
+    "3":
+      sw: !input gang_3_switch
+      tap: !input gang_3_tap
+      led: !input gang_3_led
+      state: !input gang_3_state
+      sync: !input gang_3_sync_helper
+    "4":
+      sw: !input gang_4_switch
+      tap: !input gang_4_tap
+      led: !input gang_4_led
+      state: !input gang_4_state
+      sync: !input gang_4_sync_helper
+    "5":
+      sw: !input gang_5_switch
+      tap: !input gang_5_tap
+      led: !input gang_5_led
+      state: !input gang_5_state
+      sync: !input gang_5_sync_helper
+    "6":
+      sw: !input gang_6_switch
+      tap: !input gang_6_tap
+      led: !input gang_6_led
+      state: !input gang_6_state
+      sync: !input gang_6_sync_helper
+
+triggers:
+  # Physical switch tap triggers
+  - trigger: state
+    id: tap_1
+    entity_id: !input gang_1_switch
+  - trigger: state
+    id: tap_2
+    entity_id: !input gang_2_switch
+  - trigger: state
+    id: tap_3
+    entity_id: !input gang_3_switch
+  - trigger: state
+    id: tap_4
+    entity_id: !input gang_4_switch
+  - trigger: state
+    id: tap_5
+    entity_id: !input gang_5_switch
+  - trigger: state
+    id: tap_6
+    entity_id: !input gang_6_switch
+
+  # LED helper override triggers
+  - trigger: state
+    id: led_1
+    entity_id: !input gang_1_led
+  - trigger: state
+    id: led_2
+    entity_id: !input gang_2_led
+  - trigger: state
+    id: led_3
+    entity_id: !input gang_3_led
+  - trigger: state
+    id: led_4
+    entity_id: !input gang_4_led
+  - trigger: state
+    id: led_5
+    entity_id: !input gang_5_led
+  - trigger: state
+    id: led_6
+    entity_id: !input gang_6_led
+
+  # Desired switch state triggers (for runtime auto-sync)
+  - trigger: state
+    id: state_1
+    entity_id: !input gang_1_state
+  - trigger: state
+    id: state_2
+    entity_id: !input gang_2_state
+  - trigger: state
+    id: state_3
+    entity_id: !input gang_3_state
+  - trigger: state
+    id: state_4
+    entity_id: !input gang_4_state
+  - trigger: state
+    id: state_5
+    entity_id: !input gang_5_state
+  - trigger: state
+    id: state_6
+    entity_id: !input gang_6_state
+
+  # Per-gang runtime Auto-Sync toggle triggers (re-syncs immediately when switched ON)
+  - trigger: state
+    id: sync_1
+    entity_id: !input gang_1_sync_helper
+    to: "on"
+  - trigger: state
+    id: sync_2
+    entity_id: !input gang_2_sync_helper
+    to: "on"
+  - trigger: state
+    id: sync_3
+    entity_id: !input gang_3_sync_helper
+    to: "on"
+  - trigger: state
+    id: sync_4
+    entity_id: !input gang_4_sync_helper
+    to: "on"
+  - trigger: state
+    id: sync_5
+    entity_id: !input gang_5_sync_helper
+    to: "on"
+  - trigger: state
+    id: sync_6
+    entity_id: !input gang_6_sync_helper
+    to: "on"
+
+  # Global runtime Auto-Sync toggle trigger (re-syncs all enabled gangs when switched ON)
+  - trigger: state
+    id: globalsync_0
+    entity_id: !input global_sync_helper
+    to: "on"
+
+conditions:
+  # Ignore unconfigured optional entities or unavailable/unknown transitions
+  - condition: template
+    value_template: >
+      {{ trigger.entity_id not in ['', 'none', none] and
+         trigger.from_state is not none and
+         trigger.to_state is not none and
+         trigger.from_state.state in ['on', 'off'] and
+         trigger.to_state.state in ['on', 'off'] }}
+  # Ignore entity changes caused by this automation itself
+  - condition: template
+    value_template: "{{ trigger.to_state.context.parent_id != this.context.id }}"
+
+actions:
+  - variables:
+      trigger_type: "{{ trigger.id.split('_')[0] }}"
+      gang_num: "{{ trigger.id.split('_')[1] }}"
+      global_sync_ok: >
+        {{ global_sync in ['', 'none', none] or is_state(global_sync, 'on') }}
+
+  # CASE A1: Global Auto-Sync helper turned ON -> Sync all configured gangs whose sync helper is ON
+  - if:
+      - condition: template
+        value_template: "{{ trigger_type == 'globalsync' }}"
+    then:
+      - repeat:
+          for_each: ["1", "2", "3", "4", "5", "6"]
+          sequence:
+            - variables:
+                g_led: "{{ gang_map[repeat.item]['led'] }}"
+                g_state: "{{ gang_map[repeat.item]['state'] }}"
+                g_sync: "{{ gang_map[repeat.item]['sync'] }}"
+            - if:
+                - condition: template
+                  value_template: >
+                    {{ g_state not in ['', 'none', none] and
+                       g_led not in ['', 'none', none] and
+                       g_sync not in ['', 'none', none] and
+                       is_state(g_sync, 'on') }}
+              then:
+                - if:
+                    - condition: state
+                      entity_id: "{{ g_state }}"
+                      state: "on"
+                  then:
+                    - if:
+                        - condition: state
+                          entity_id: "{{ g_led }}"
+                          state: "off"
+                      then:
+                        - action: input_boolean.turn_on
+                          target:
+                            entity_id: "{{ g_led }}"
+                  else:
+                    - if:
+                        - condition: state
+                          entity_id: "{{ g_led }}"
+                          state: "on"
+                      then:
+                        - action: input_boolean.turn_off
+                          target:
+                            entity_id: "{{ g_led }}"
+
+  # CASE A2: Desired Switch State changed OR Gang Sync Helper turned ON -> Sync that gang's LED Helper
+  - if:
+      - condition: template
+        value_template: "{{ trigger_type in ['state', 'sync'] }}"
+    then:
+      - variables:
+          target_led: "{{ gang_map[gang_num]['led'] }}"
+          target_state: "{{ gang_map[gang_num]['state'] }}"
+          target_sync: "{{ gang_map[gang_num]['sync'] }}"
+          gang_sync_ok: >
+            {{ target_sync not in ['', 'none', none] and is_state(target_sync, 'on') }}
+      - if:
+          - condition: template
+            value_template: >
+              {{ global_sync_ok and
+                 gang_sync_ok and
+                 target_state not in ['', 'none', none] and
+                 target_led not in ['', 'none', none] }}
+        then:
+          - if:
+              - condition: state
+                entity_id: "{{ target_state }}"
+                state: "on"
+            then:
+              - if:
+                  - condition: state
+                    entity_id: "{{ target_led }}"
+                    state: "off"
+                then:
+                  - action: input_boolean.turn_on
+                    target:
+                      entity_id: "{{ target_led }}"
+            else:
+              - if:
+                  - condition: state
+                    entity_id: "{{ target_led }}"
+                    state: "on"
+                then:
+                  - action: input_boolean.turn_off
+                    target:
+                      entity_id: "{{ target_led }}"
+
+  # CASE B: Physical Tap or Direct LED Helper Change
+  - if:
+      - condition: template
+        value_template: "{{ trigger_type in ['tap', 'led'] }}"
+    then:
+      - variables:
+          target_sw: "{{ gang_map[gang_num]['sw'] }}"
+          target_tap: "{{ gang_map[gang_num]['tap'] }}"
+          target_led: "{{ gang_map[gang_num]['led'] }}"
+
+      # 1. Forward physical tap immediately to the Multi Click Button blueprint
+      - if:
+          - condition: template
+            value_template: "{{ trigger_type == 'tap' and target_tap not in ['', 'none', none] }}"
+        then:
+          - action: input_boolean.toggle
+            target:
+              entity_id: "{{ target_tap }}"
+
+      # 2. Wait for the multi-click debounce window only if triggered by a physical tap
+      - if:
+          - condition: template
+            value_template: "{{ trigger_type == 'tap' }}"
+        then:
+          - delay:
+              milliseconds: "{{ delay_ms | int }}"
+
+      # 3. Enforce the desired LED state on the physical switch
+      - if:
+          - condition: template
+            value_template: "{{ target_sw not in ['', 'none', none] and target_led not in ['', 'none', none] }}"
+        then:
+          - if:
+              - condition: state
+                entity_id: "{{ target_led }}"
+                state: "on"
+            then:
+              - if:
+                  - condition: state
+                    entity_id: "{{ target_sw }}"
+                    state: "off"
+                then:
+                  - action: switch.turn_on
+                    target:
+                      entity_id: "{{ target_sw }}"
+            else:
+              - if:
+                  - condition: state
+                    entity_id: "{{ target_sw }}"
+                    state: "on"
+                then:
+                  - action: switch.turn_off
+                    target:
+                      entity_id: "{{ target_sw }}"
