@@ -1,0 +1,45 @@
+alias: "MS0Q Switches - Night Mode LED Dimming"
+description: >
+  Disables global LED auto-sync and turns off all switch status LEDs at bedtime,
+  then re-enables auto-sync in the morning so LEDs catch up to current light states.
+mode: single
+
+triggers:
+  - trigger: time
+    id: bedtime
+    at: "22:30:00"
+  - trigger: time
+    id: morning
+    at: "07:00:00"
+
+conditions: []
+
+actions:
+  - choose:
+      # --- BEDTIME: Pause auto-sync & turn off all LEDs ---
+      - conditions:
+          - condition: trigger
+            id: bedtime
+        sequence:
+          # 1. Pause global auto-sync first so state changes don't re-enable LEDs
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.all_switches_led_sync
+
+          # 2. Turn off all Desired LED Helpers (v5 blueprint immediately turns off physical LEDs)
+          - action: input_boolean.turn_off
+            target:
+              entity_id:
+                - input_boolean.living_sw_g1_led #Configure with appropriate LED helpers
+                - input_boolean.living_sw_g2_led
+                - input_boolean.living_sw_g3_led
+                - input_boolean.living_sw_g4_led
+
+      # --- MORNING: Re-enable auto-sync (v5 immediately syncs LEDs to Desired Switch States) ---
+      - conditions:
+          - condition: trigger
+            id: morning
+        sequence:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.all_switches_led_sync
