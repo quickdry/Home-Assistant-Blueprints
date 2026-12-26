@@ -6,7 +6,7 @@ blueprint:
     (for use with the Multi Click Button blueprint) and manages each gang's
     physical LED state—either independently or synced dynamically via a runtime
     Auto-Sync input_boolean helper.
-    v3
+    v4
   domain: automation
   source_url: https://github.com/quickdry/Home-Assistant-Blueprints/blob/main/smartsetup_ms0q_led_tap_relay.yaml
   input:
@@ -264,37 +264,37 @@ variables:
   delay_ms: !input debounce_delay
   global_sync: !input global_sync_helper
   gang_map:
-    "1":
+    g1:
       sw: !input gang_1_switch
       tap: !input gang_1_tap
       led: !input gang_1_led
       state: !input gang_1_state
       sync: !input gang_1_sync_helper
-    "2":
+    g2:
       sw: !input gang_2_switch
       tap: !input gang_2_tap
       led: !input gang_2_led
       state: !input gang_2_state
       sync: !input gang_2_sync_helper
-    "3":
+    g3:
       sw: !input gang_3_switch
       tap: !input gang_3_tap
       led: !input gang_3_led
       state: !input gang_3_state
       sync: !input gang_3_sync_helper
-    "4":
+    g4:
       sw: !input gang_4_switch
       tap: !input gang_4_tap
       led: !input gang_4_led
       state: !input gang_4_state
       sync: !input gang_4_sync_helper
-    "5":
+    g5:
       sw: !input gang_5_switch
       tap: !input gang_5_tap
       led: !input gang_5_led
       state: !input gang_5_state
       sync: !input gang_5_sync_helper
-    "6":
+    g6:
       sw: !input gang_6_switch
       tap: !input gang_6_tap
       led: !input gang_6_led
@@ -304,93 +304,93 @@ variables:
 triggers:
   # Physical switch tap triggers
   - trigger: state
-    id: tap_1
+    id: tap_g1
     entity_id: !input gang_1_switch
   - trigger: state
-    id: tap_2
+    id: tap_g2
     entity_id: !input gang_2_switch
   - trigger: state
-    id: tap_3
+    id: tap_g3
     entity_id: !input gang_3_switch
   - trigger: state
-    id: tap_4
+    id: tap_g4
     entity_id: !input gang_4_switch
   - trigger: state
-    id: tap_5
+    id: tap_g5
     entity_id: !input gang_5_switch
   - trigger: state
-    id: tap_6
+    id: tap_g6
     entity_id: !input gang_6_switch
 
   # LED helper override triggers
   - trigger: state
-    id: led_1
+    id: led_g1
     entity_id: !input gang_1_led
   - trigger: state
-    id: led_2
+    id: led_g2
     entity_id: !input gang_2_led
   - trigger: state
-    id: led_3
+    id: led_g3
     entity_id: !input gang_3_led
   - trigger: state
-    id: led_4
+    id: led_g4
     entity_id: !input gang_4_led
   - trigger: state
-    id: led_5
+    id: led_g5
     entity_id: !input gang_5_led
   - trigger: state
-    id: led_6
+    id: led_g6
     entity_id: !input gang_6_led
 
   # Desired switch state triggers (for runtime auto-sync)
   - trigger: state
-    id: state_1
+    id: state_g1
     entity_id: !input gang_1_state
   - trigger: state
-    id: state_2
+    id: state_g2
     entity_id: !input gang_2_state
   - trigger: state
-    id: state_3
+    id: state_g3
     entity_id: !input gang_3_state
   - trigger: state
-    id: state_4
+    id: state_g4
     entity_id: !input gang_4_state
   - trigger: state
-    id: state_5
+    id: state_g5
     entity_id: !input gang_5_state
   - trigger: state
-    id: state_6
+    id: state_g6
     entity_id: !input gang_6_state
 
   # Per-gang runtime Auto-Sync toggle triggers
   - trigger: state
-    id: sync_1
+    id: sync_g1
     entity_id: !input gang_1_sync_helper
     to: "on"
   - trigger: state
-    id: sync_2
+    id: sync_g2
     entity_id: !input gang_2_sync_helper
     to: "on"
   - trigger: state
-    id: sync_3
+    id: sync_g3
     entity_id: !input gang_3_sync_helper
     to: "on"
   - trigger: state
-    id: sync_4
+    id: sync_g4
     entity_id: !input gang_4_sync_helper
     to: "on"
   - trigger: state
-    id: sync_5
+    id: sync_g5
     entity_id: !input gang_5_sync_helper
     to: "on"
   - trigger: state
-    id: sync_6
+    id: sync_g6
     entity_id: !input gang_6_sync_helper
     to: "on"
 
   # Global runtime Auto-Sync toggle trigger
   - trigger: state
-    id: globalsync_0
+    id: globalsync_g0
     entity_id: !input global_sync_helper
     to: "on"
 
@@ -407,7 +407,7 @@ conditions:
 actions:
   - variables:
       trigger_type: "{{ trigger.id.split('_')[0] }}"
-      gang_num: "{{ trigger.id.split('_')[1] }}"
+      gang_key: "{{ trigger.id.split('_')[1] }}"
       global_sync_id: "{{ global_sync[0] if global_sync is list and global_sync | length > 0 else (global_sync if global_sync is string else '') }}"
       global_sync_ok: >
         {{ global_sync_id == '' or is_state(global_sync_id, 'on') }}
@@ -418,7 +418,7 @@ actions:
         value_template: "{{ trigger_type == 'globalsync' }}"
     then:
       - repeat:
-          for_each: ["1", "2", "3", "4", "5", "6"]
+          for_each: ["g1", "g2", "g3", "g4", "g5", "g6"]
           sequence:
             - variables:
                 raw_led: "{{ gang_map[repeat.item]['led'] }}"
@@ -458,9 +458,9 @@ actions:
         value_template: "{{ trigger_type in ['state', 'sync'] }}"
     then:
       - variables:
-          raw_led: "{{ gang_map[gang_num]['led'] }}"
-          raw_state: "{{ gang_map[gang_num]['state'] }}"
-          raw_sync: "{{ gang_map[gang_num]['sync'] }}"
+          raw_led: "{{ gang_map[gang_key]['led'] }}"
+          raw_state: "{{ gang_map[gang_key]['state'] }}"
+          raw_sync: "{{ gang_map[gang_key]['sync'] }}"
           target_led: "{{ raw_led[0] if raw_led is list and raw_led | length > 0 else (raw_led if raw_led is string else '') }}"
           target_state: "{{ raw_state[0] if raw_state is list and raw_state | length > 0 else (raw_state if raw_state is string else '') }}"
           target_sync: "{{ raw_sync[0] if raw_sync is list and raw_sync | length > 0 else (raw_sync if raw_sync is string else '') }}"
@@ -497,9 +497,9 @@ actions:
         value_template: "{{ trigger_type in ['tap', 'led'] }}"
     then:
       - variables:
-          raw_sw: "{{ gang_map[gang_num]['sw'] }}"
-          raw_tap: "{{ gang_map[gang_num]['tap'] }}"
-          raw_led: "{{ gang_map[gang_num]['led'] }}"
+          raw_sw: "{{ gang_map[gang_key]['sw'] }}"
+          raw_tap: "{{ gang_map[gang_key]['tap'] }}"
+          raw_led: "{{ gang_map[gang_key]['led'] }}"
           target_sw: "{{ raw_sw[0] if raw_sw is list and raw_sw | length > 0 else (raw_sw if raw_sw is string else '') }}"
           target_tap: "{{ raw_tap[0] if raw_tap is list and raw_tap | length > 0 else (raw_tap if raw_tap is string else '') }}"
           target_led: "{{ raw_led[0] if raw_led is list and raw_led | length > 0 else (raw_led if raw_led is string else '') }}"
