@@ -1,11 +1,13 @@
 blueprint:
   name: SmartSetup MS0Q (1–6 Gang) - Independent LED & Tap Relay
   description: >
+    Decouples LED state and relays multi-taps.
     Forwards physical taps from a 1–6 gang smart switch to virtual tap helpers
     (for use with the Multi Click Button blueprint) and manages each gang's
     physical LED state—either independently or synced dynamically via a runtime
     Auto-Sync input_boolean helper.
   domain: automation
+  source_url: https://github.com/quickdry/Home-Assistant-Blueprints/blob/main/smartsetup_ms0q_led_tap_relay.yaml
   input:
     debounce_delay:
       name: LED Restore Delay (ms)
